@@ -1,177 +1,132 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter, usePathname } from 'next/navigation';
+import { useRef, useState } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 
-export default function AssistantWidget({ role = 'GUEST' }) {
+const MAX_MESSAGE = 500;
+
+export default function AssistantWidget() {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [isListening, setIsListening] = useState(false);
+  const [speak, setSpeak] = useState(false); // FE-21: voice replies are off until the user turns them on
+  const [notice, setNotice] = useState('');
+  const [voiceLang, setVoiceLang] = useState('en-US');
   const [messages, setMessages] = useState([
-    { sender: 'bot', text: 'Salam! Main KaamZone Assistant hoon. Aap ki kia madad kar sakta hoon?' }
+    { sender: 'bot', text: 'Salam! Main KaamZone Assistant hoon. Aap ki kia madad kar sakta hoon?' },
   ]);
-
-  const router = useRouter();
+  const listRef = useRef(null);
   const currentPath = usePathname() || '/';
 
-  // Speak text using browser Text-to-Speech
   const speakText = (text) => {
-    if ('speechSynthesis' in window && text) {
-      window.speechSynthesis.cancel(); // Stop any active speech
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.rate = 0.95;
-      window.speechSynthesis.speak(utterance);
-    }
+    if (!speak || !('speechSynthesis' in window) || !text) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = voiceLang;
+    utterance.rate = 0.95;
+    window.speechSynthesis.speak(utterance);
   };
 
-  const handleSend = async (messageToSend) => {
-    const query = messageToSend || input;
-    if (!query.trim()) return;
+  const scrollDown = () => setTimeout(() => listRef.current?.scrollTo({ top: listRef.current.scrollHeight }), 0);
 
+  const handleSend = async (messageToSend) => {
+    const query = (messageToSend ?? input).trim();
+    if (!query || loading) return;
+    setNotice('');
     setMessages((prev) => [...prev, { sender: 'user', text: query }]);
     setInput('');
     setLoading(true);
+    scrollDown();
 
     try {
+      // The server decides the role from the session (BE-06), so it is not sent.
       const res = await fetch('/api/assistant/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          message: query,
-          role: role,
-          currentPath: currentPath,
-        }),
+        body: JSON.stringify({ message: query, currentPath }),
       });
-
       const data = await res.json();
-
-      // Add response
-      setMessages((prev) => [
-        ...prev,
-        { sender: 'bot', text: data.message, steps: data.steps || [] }
-      ]);
-
-      // Speak response back
+      setMessages((prev) => [...prev, { sender: 'bot', text: data.message, steps: data.steps || [], action: data.action }]);
       speakText(data.message);
-
-      // Handle Automatic Navigation
-      if (data.action?.type === 'navigate' && data.action?.path) {
-        setTimeout(() => {
-          router.push(data.action.path);
-        }, 1200);
-      }
-
-    } catch (err) {
-      setMessages((prev) => [
-        ...prev,
-        { sender: 'bot', text: 'Maaf karen, abhi connect nahi ho pa raha.' }
-      ]);
+    } catch {
+      setMessages((prev) => [...prev, { sender: 'bot', text: 'Maaf karen, abhi connect nahi ho pa raha.' }]);
     } finally {
       setLoading(false);
+      scrollDown();
     }
   };
 
-  // Voice Input (Speech-to-Text)
   const handleVoiceListen = () => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      alert("Aap ka browser voice input support nahi karta.");
+      setNotice('Aap ka browser voice input support nahi karta. Please type your question.');
       return;
     }
-
     const recognition = new SpeechRecognition();
-    recognition.lang = 'en-US'; // Captures English and Roman Urdu easily
+    recognition.lang = voiceLang;
     recognition.interimResults = false;
-
     recognition.onstart = () => setIsListening(true);
     recognition.onend = () => setIsListening(false);
-
-    recognition.onresult = (event) => {
-      const transcript = event.results[0][0].transcript;
-      setInput(transcript);
-      handleSend(transcript);
-    };
-
+    recognition.onerror = () => setNotice('Voice input stopped. Please try again or type.');
+    recognition.onresult = (event) => handleSend(event.results[0][0].transcript);
     recognition.start();
   };
 
   return (
     <div className="fixed bottom-6 right-6 z-50">
-      {/* Widget Trigger Button */}
       {!isOpen && (
-        <button
-          onClick={() => setIsOpen(true)}
-          className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold p-4 rounded-full shadow-2xl transition transform hover:scale-105 flex items-center gap-2"
-        >
-          🎤 <span>KaamZone AI</span>
+        <button aria-label="Open KaamZone assistant" className="flex items-center gap-2 rounded-full bg-emerald-600 p-4 font-bold text-white shadow-2xl transition hover:scale-105 hover:bg-emerald-700" onClick={() => setIsOpen(true)} type="button">
+          <span aria-hidden="true">💬</span> <span>KaamZone help</span>
         </button>
       )}
 
-      {/* Floating Chat Interface */}
       {isOpen && (
-        <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-80 md:w-96 flex flex-col h-[480px] overflow-hidden">
-          {/* Header */}
-          <div className="bg-emerald-700 text-white p-4 flex justify-between items-center">
+        <div aria-label="KaamZone assistant" className="flex h-[480px] w-80 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl md:w-96" role="dialog">
+          <div className="flex items-center justify-between bg-emerald-700 p-4 text-white">
             <div>
-              <h3 className="font-bold text-sm">KaamZone Assistant</h3>
-              <p className="text-xs text-emerald-200">Voice & Text Support</p>
+              <h2 className="text-sm font-bold">KaamZone Assistant</h2>
+              <label className="mt-1 flex cursor-pointer items-center gap-2 text-xs text-emerald-100">
+                <input checked={speak} onChange={(e) => { setSpeak(e.target.checked); if (!e.target.checked) window.speechSynthesis?.cancel(); }} type="checkbox" />
+                Read replies aloud
+              </label>
+              <label className="mt-1 flex items-center gap-2 text-xs text-emerald-100">
+                Voice language
+                <select className="rounded bg-emerald-800 px-1 py-0.5 text-xs text-white" onChange={(e) => setVoiceLang(e.target.value)} value={voiceLang}>
+                  <option value="en-US">English / Roman Urdu</option>
+                  <option value="ur-PK">اردو (Urdu)</option>
+                </select>
+              </label>
             </div>
-            <button onClick={() => setIsOpen(false)} className="text-white hover:text-emerald-200 text-xl font-bold">
-              ✕
-            </button>
+            <button aria-label="Close assistant" className="text-xl font-bold text-white hover:text-emerald-200" onClick={() => setIsOpen(false)} type="button">✕</button>
           </div>
 
-          {/* Messages Area */}
-          <div className="flex-1 p-4 overflow-y-auto space-y-3 bg-slate-50 text-sm">
+          <div aria-live="polite" className="flex-1 space-y-3 overflow-y-auto bg-slate-50 p-4 text-sm" ref={listRef}>
             {messages.map((m, idx) => (
-              <div key={idx} className={m.sender === 'user' ? 'text-right' : 'text-left'}>
-                <div
-                  className={`inline-block p-3 rounded-2xl max-w-[85%] ${m.sender === 'user'
-                    ? 'bg-emerald-600 text-white rounded-br-none'
-                    : 'bg-white text-slate-800 border border-slate-200 shadow-sm rounded-bl-none'
-                    }`}
-                >
+              <div className={m.sender === 'user' ? 'text-right' : 'text-left'} key={idx}>
+                <div className={`inline-block max-w-[85%] rounded-2xl p-3 ${m.sender === 'user' ? 'rounded-br-none bg-emerald-600 text-white' : 'rounded-bl-none border border-slate-200 bg-white text-slate-800 shadow-sm'}`}>
                   <p>{m.text}</p>
-                  {m.steps && m.steps.length > 0 && (
-                    <ol className="mt-2 list-decimal list-inside text-xs text-slate-600 space-y-1 border-t border-slate-100 pt-2">
-                      {m.steps.map((step, sIdx) => (
-                        <li key={sIdx}>{step}</li>
-                      ))}
+                  {m.steps?.length > 0 && (
+                    <ol className="mt-2 list-inside list-decimal space-y-1 border-t border-slate-100 pt-2 text-xs text-slate-600">
+                      {m.steps.map((step, sIdx) => <li key={sIdx}>{step}</li>)}
                     </ol>
                   )}
+                  {/* The user chooses to follow a link; the page no longer jumps by itself */}
+                  {m.action?.path && <Link className="mt-2 inline-block text-xs font-bold text-emerald-700 underline" href={m.action.path} onClick={() => setIsOpen(false)}>{m.action.label || 'Open page'} &rarr;</Link>}
                 </div>
               </div>
             ))}
-            {loading && <div className="text-xs text-slate-400 italic">Thinking...</div>}
+            {loading && <div className="text-xs italic text-slate-500">Thinking...</div>}
           </div>
 
-          {/* Input Bar */}
-          <div className="p-3 bg-white border-t border-slate-100 flex items-center gap-2">
-            <button
-              onClick={handleVoiceListen}
-              className={`p-2.5 rounded-xl border transition ${isListening ? 'bg-red-500 text-white animate-pulse' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-                }`}
-              title="Speak"
-            >
-              🎤
-            </button>
-            <input
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-              placeholder="Poochhein (Ask something)..."
-              className="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-            />
-            <button
-              onClick={() => handleSend()}
-              disabled={loading}
-              className="bg-emerald-600 text-white font-bold px-3 py-2 rounded-xl text-sm hover:bg-emerald-700 disabled:opacity-50"
-            >
-              Send
-            </button>
-          </div>
+          {notice && <p className="bg-amber-50 px-3 py-2 text-xs text-amber-800" role="status">{notice}</p>}
+          <form className="flex items-center gap-2 border-t border-slate-100 bg-white p-3" onSubmit={(e) => { e.preventDefault(); handleSend(); }}>
+            <button aria-label="Speak your question" className={`rounded-xl border p-2.5 transition ${isListening ? 'animate-pulse bg-red-500 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`} onClick={handleVoiceListen} type="button">🎤</button>
+            <label className="sr-only" htmlFor="assistant-input">Your question</label>
+            <input className="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" id="assistant-input" maxLength={MAX_MESSAGE} onChange={(e) => setInput(e.target.value)} placeholder="Poochhein (Ask something)..." type="text" value={input} />
+            <button className="rounded-xl bg-emerald-600 px-3 py-2 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50" disabled={loading || !input.trim()} type="submit">Send</button>
+          </form>
         </div>
       )}
     </div>

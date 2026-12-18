@@ -1,141 +1,117 @@
-// app/workers/page.js - Public Worker Search Page
-import { db } from '@/lib/db.js';
+// app/workers/page.js - Public verified worker directory (MF-13)
 import Link from 'next/link';
+import { db } from '@/lib/db.js';
 import { withTimeout } from '@/lib/async.js';
+import LocationSelect from '@/components/LocationSelect.js';
+import Pagination from '@/components/Pagination.js';
+import { SKILLS } from '@/lib/data/skills.js';
+
+export const metadata = { title: 'Find workers' };
+const PAGE_SIZE = 12;
 
 export default async function WorkersPage({ searchParams }) {
-  const { skill, province, district } = await searchParams;
+  const { q = '', skill = '', province = '', district = '', tehsil = '', page = '1' } = await searchParams;
+  const current = Math.max(1, Number.parseInt(page, 10) || 1);
+  const name = q.trim().slice(0, 80);
 
-  // Build filter conditions
   const where = {
     isVerified: true,
-    ...(skill && { skills: { array_contains: skill } }),
+    user: { isActive: true },
+    ...(SKILLS.includes(skill) && { skills: { array_contains: [skill] } }),
     ...(province && { province }),
     ...(district && { district }),
+    ...(tehsil && { tehsil }),
+    ...(name && { fullName: { contains: name } }),
   };
 
-  // Fetch workers with their profiles
   let workers = [];
+  let total = 0;
   let loadError = false;
   try {
-    workers = await withTimeout(db.workerProfile.findMany({
-    where,
-    include: {
-      user: {
-        select: {
-          email: true,
-        },
-      },
-    },
-    orderBy: { fullName: 'asc' },
-    take: 50,
-    }), 2500);
+    // FE-18: only public fields are loaded (no e-mail, phone or payment details)
+    [workers, total] = await withTimeout(Promise.all([
+      db.workerProfile.findMany({
+        where,
+        select: { id: true, fullName: true, skills: true, tehsil: true, district: true, bio: true },
+        orderBy: { fullName: 'asc' },
+        skip: (current - 1) * PAGE_SIZE,
+        take: PAGE_SIZE,
+      }),
+      db.workerProfile.count({ where }),
+    ]), 2500);
   } catch {
     loadError = true;
   }
-
-  const SKILLS = ["Electrician", "Plumber", "Mason", "Carpenter", "Painter", "AC Technician", "Welder", "Domestic Helper", "Driver", "Gardener", "Cook", "Security Guard", "General Labor"];
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const filtered = name || skill || province || district || tehsil;
 
   return (
     <div className="min-h-screen bg-slate-50">
-      {/* Header */}
-      <div className="bg-emerald-900 text-white py-12 px-4">
-        <div className="max-w-7xl mx-auto">
-          <h1 className="text-4xl font-bold mb-2">Find Verified Workers</h1>
-          <p className="text-emerald-200">Connect with CNIC-verified professionals in your area</p>
+      <div className="bg-emerald-900 px-4 py-12 text-white">
+        <div className="mx-auto max-w-7xl">
+          <h1 className="mb-2 text-4xl font-bold">Find verified workers</h1>
+          <p className="text-emerald-200">Workers whose CNIC has been checked by our administrators</p>
         </div>
       </div>
 
-      {/* Filters */}
-      <div className="bg-white border-b border-slate-200 sticky top-0 z-10">
-        <div className="max-w-7xl mx-auto px-4 py-4">
-          <div className="flex flex-wrap gap-4 items-center">
-            <Link 
-              href="/workers" 
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition ${!skill && !province && !district ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}
-            >
-              All Workers
-            </Link>
-            <div className="h-6 w-px bg-slate-300"></div>
-            {SKILLS.map((s) => (
-              <Link 
-                key={s}
-                href={`/workers?skill=${s}`} 
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition ${skill === s ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}
-              >
-                {s}
-              </Link>
-            ))}
+      <div className="border-b border-slate-200 bg-white">
+        <form className="mx-auto grid max-w-7xl grid-cols-1 gap-4 px-4 py-5 md:grid-cols-3 lg:grid-cols-6" method="get">
+          <div className="lg:col-span-2">
+            <label className="field-label" htmlFor="q">Name</label>
+            <input className="field" defaultValue={name} id="q" maxLength={80} name="q" placeholder="Search by name" />
           </div>
-        </div>
+          <div>
+            <label className="field-label" htmlFor="skill">Skill</label>
+            <select className="field" defaultValue={skill} id="skill" name="skill">
+              <option value="">All skills</option>
+              {SKILLS.map((s) => <option key={s} value={s}>{s}</option>)}
+            </select>
+          </div>
+          <LocationSelect anyLabel="Any" defaults={{ province, district, tehsil }} />
+          <div className="flex items-end gap-2 md:col-span-3 lg:col-span-6">
+            <button className="btn-primary" type="submit">Search workers</button>
+            {filtered && <Link className="btn-secondary" href="/workers">Clear filters</Link>}
+          </div>
+        </form>
       </div>
 
-      {/* Worker Listings */}
-      <div className="max-w-7xl mx-auto px-4 py-8">
+      <div className="mx-auto max-w-7xl px-4 py-8">
         {loadError ? (
           <div className="panel mx-auto max-w-xl p-10 text-center"><h2 className="text-2xl font-bold text-slate-900">Workers are temporarily unavailable</h2><p className="mt-3 text-slate-500">The database service could not be reached. Please try again shortly.</p></div>
         ) : workers.length === 0 ? (
-          <div className="text-center py-16">
-            <h2 className="text-2xl font-bold text-slate-800 mb-2">No Workers Found</h2>
-            <p className="text-slate-500 mb-6">There are currently no verified workers matching your criteria.</p>
-            <Link href="/workers" className="inline-block bg-emerald-600 text-white font-semibold px-6 py-3 rounded-lg hover:bg-emerald-700 transition">
-              View All Workers
-            </Link>
+          <div className="py-16 text-center">
+            <h2 className="mb-2 text-2xl font-bold text-slate-800">No workers found</h2>
+            <p className="mb-6 text-slate-500">There are currently no verified workers matching your search.</p>
+            <Link className="btn-primary inline-flex" href="/workers">View all workers</Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {workers.map((worker) => (
-              <div key={worker.id} className="bg-white rounded-xl shadow-sm border border-slate-200 hover:shadow-md transition p-6">
-                <div className="flex items-start justify-between mb-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center text-emerald-600 font-bold text-lg">
-                      {worker.fullName.charAt(0)}
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-slate-800">{worker.fullName}</h3>
-                      <div className="flex items-center gap-1 text-xs text-emerald-600">
-                        <span className="w-2 h-2 bg-emerald-500 rounded-full"></span>
-                        Verified
+          <>
+            <p className="mb-4 text-sm text-slate-600">{total} verified worker{total === 1 ? '' : 's'}</p>
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {workers.map((worker) => {
+                const skills = Array.isArray(worker.skills) ? worker.skills : [];
+                return (
+                  <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition hover:shadow-md" key={worker.id}>
+                    <div className="mb-4 flex items-center gap-3">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-lg font-bold text-emerald-700">{worker.fullName.charAt(0)}</div>
+                      <div>
+                        <h2 className="font-bold text-slate-800">{worker.fullName}</h2>
+                        <p className="text-xs font-semibold text-emerald-700">Identity verified</p>
                       </div>
                     </div>
+                    <div className="mb-4 flex flex-wrap gap-2">
+                      {skills.slice(0, 3).map((s) => <span className="rounded bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600" key={s}>{s}</span>)}
+                      {skills.length > 3 && <span className="text-xs font-medium text-slate-500">+{skills.length - 3} more</span>}
+                    </div>
+                    <p className="mb-3 text-sm text-slate-500">{worker.tehsil}, {worker.district}</p>
+                    {worker.bio && <p className="mb-4 line-clamp-2 text-sm text-slate-600">{worker.bio}</p>}
+                    <Link className="text-sm font-semibold text-emerald-700 hover:underline" href={`/workers/${worker.id}`}>View profile &rarr;</Link>
                   </div>
-                </div>
-                
-                <div className="flex flex-wrap gap-2 mb-4">
-                  {Array.isArray(worker.skills) && worker.skills.slice(0, 3).map((skill) => (
-                    <span key={skill} className="text-xs font-medium text-slate-600 bg-slate-100 px-2 py-1 rounded">
-                      {skill}
-                    </span>
-                  ))}
-                  {worker.skills.length > 3 && (
-                    <span className="text-xs font-medium text-slate-500">+{worker.skills.length - 3} more</span>
-                  )}
-                </div>
-                
-                <div className="flex items-center gap-2 text-sm text-slate-500 mb-4">
-                  <span>{worker.tehsil}, {worker.district}</span>
-                </div>
-                
-                {worker.bio && (
-                  <p className="text-sm text-slate-600 mb-4 line-clamp-2">
-                    {worker.bio}
-                  </p>
-                )}
-                
-                <div className="flex items-center justify-between">
-                  <div className="text-xs font-medium text-slate-500">
-                    {worker.paymentType}
-                  </div>
-                  <Link 
-                    href={`/workers/${worker.id}`}
-                    className="text-sm font-semibold text-emerald-600 hover:text-emerald-700"
-                  >
-                    View Profile →
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </div>
+                );
+              })}
+            </div>
+            <Pagination basePath="/workers" page={current} pages={pages} params={{ q: name, skill, province, district, tehsil }} />
+          </>
         )}
       </div>
     </div>

@@ -1,3 +1,15 @@
 import PublicPage from '@/components/PublicPage';
+import ContactForm from '@/components/forms/ContactForm.js';
+
 export const metadata = { title: 'Contact' };
-export default function ContactPage() { return <PublicPage eyebrow="Support" title="How can we help?" intro="Send the details of your account, job, verification, or safety question to the Kaamzone support team."><div className="grid gap-6 md:grid-cols-[1fr_280px]"><form className="panel space-y-5 p-7" action="mailto:support@kaamzone.pk" method="post"><div><label className="field-label" htmlFor="name">Name</label><input className="field" id="name" name="name" required /></div><div><label className="field-label" htmlFor="email">Email</label><input className="field" id="email" name="email" required type="email" /></div><div><label className="field-label" htmlFor="subject">Subject</label><select className="field" id="subject" name="subject"><option>Account support</option><option>Verification</option><option>Job or application</option><option>Safety report</option><option>Other</option></select></div><div><label className="field-label" htmlFor="message">Message</label><textarea className="field min-h-36" id="message" name="message" required /></div><button className="btn-primary" type="submit">Send message</button></form><aside className="panel h-fit p-6"><h2>Before sending</h2><p>Do not include passwords, payment PINs, or full identity document numbers. Include relevant job or application references where possible.</p></aside></div></PublicPage>; }
+
+export default function ContactPage() {
+  return (
+    <PublicPage eyebrow="Support" title="How can we help?" intro="Send the details of your account, job, verification, or safety question to the Kaamzone support team.">
+      <div className="grid gap-6 md:grid-cols-[1fr_280px]">
+        <ContactForm />
+        <aside className="panel h-fit p-6"><h2>Before sending</h2><p>Do not include passwords, payment PINs, or full identity document numbers. Include relevant job or application references where possible.</p></aside>
+      </div>
+    </PublicPage>
+  );
+}

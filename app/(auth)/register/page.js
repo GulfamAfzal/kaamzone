@@ -40,40 +40,48 @@ export default function RegisterPage() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Email</label>
+            <label htmlFor="email" className="block text-sm font-medium text-slate-700 mb-1">Email</label>
             <input 
+              id="email"
               type="email" 
               name="email" 
               required 
               className="w-full border border-slate-300 rounded-lg p-2.5 focus:ring-emerald-500 focus:border-emerald-500"
               placeholder="you@example.com"
+              maxLength={254}
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Password</label>
+            <label htmlFor="password" className="block text-sm font-medium text-slate-700 mb-1">Password</label>
             <input 
+              id="password"
               type="password" 
               name="password" 
               required 
               minLength={8}
+              maxLength={72}
               className="w-full border border-slate-300 rounded-lg p-2.5 focus:ring-emerald-500 focus:border-emerald-500"
               placeholder="8+ characters with upper, lower, and number"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Confirm password</label>
-            <input type="password" name="confirmPassword" required minLength={8} className="w-full border border-slate-300 rounded-lg p-2.5 focus:ring-emerald-500 focus:border-emerald-500" placeholder="Enter the same password again" />
+            <label htmlFor="confirmPassword" className="block text-sm font-medium text-slate-700 mb-1">Confirm password</label>
+            <input id="confirmPassword" type="password" name="confirmPassword" maxLength={72} required minLength={8} className="w-full border border-slate-300 rounded-lg p-2.5 focus:ring-emerald-500 focus:border-emerald-500" placeholder="Enter the same password again" />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">I am a...</label>
+            <label htmlFor="role" className="block text-sm font-medium text-slate-700 mb-1">I am a...</label>
             <select 
+              id="role"
               name="role" 
+              required
+              defaultValue=""
               className="w-full border border-slate-300 rounded-lg p-2.5 focus:ring-emerald-500 focus:border-emerald-500"
             >
-              <option value="JOB_PROVIDER">Client (Looking to hire)</option>
+              <option value="" disabled>Choose account type</option>
+              <option value="JOB_PROVIDER">Employer (Looking to hire)</option>
               <option value="WORKER">Worker (Looking for jobs)</option>
             </select>
           </div>

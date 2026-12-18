@@ -27,11 +27,9 @@ export default function LoginPage() {
   // Role-Based Redirection logic
   useEffect(() => {
     if (state?.success) {
-      if (state.role === 'JOB_PROVIDER') {
-        router.push('/dashboard/client');
-      } else if (state.role === 'WORKER') {
-        router.push('/dashboard/worker');
-      }
+      // BE-02: every role, including ADMIN, goes to its own dashboard
+      router.push(state.redirectTo || '/dashboard');
+      router.refresh();
     }
   }, [state, router]);
 
@@ -53,7 +51,7 @@ export default function LoginPage() {
 
       {/* 2. GLOWING DESIGN ELEMENTS */}
       <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/30 rounded-full translate-x-1/2 -translate-y-1/2 blur-3xl opacity-60 z-0"></div>
-      <div className="absolute bottom-0 left-0 w-96 h-96 bg-gold-500/20 rounded-full -translate-x-1/3 translate-y-1/3 blur-3xl opacity-40 z-0"></div>
+      <div className="absolute bottom-0 left-0 w-96 h-96 bg-amber-500/20 rounded-full -translate-x-1/3 translate-y-1/3 blur-3xl opacity-40 z-0"></div>
 
       <div className="max-w-md w-full z-10 px-4">
         {/* Main Card: Matches the Register Page mint-green tint */}
@@ -84,8 +82,9 @@ export default function LoginPage() {
 
           <form action={dispatch} className="space-y-5">
             <div>
-              <label className="block text-[10px] font-black text-emerald-900 uppercase tracking-widest mb-2 ml-1">Email Address</label>
+              <label htmlFor="email" className="block text-xs font-black text-emerald-900 uppercase tracking-widest mb-2 ml-1">Email Address</label>
               <input 
+                id="email"
                 type="email" 
                 name="email" 
                 required 
@@ -95,8 +94,9 @@ export default function LoginPage() {
             </div>
 
             <div>
-              <label className="block text-[10px] font-black text-emerald-900 uppercase tracking-widest mb-2 ml-1">Password</label>
+              <label htmlFor="password" className="block text-xs font-black text-emerald-900 uppercase tracking-widest mb-2 ml-1">Password</label>
               <input 
+                id="password"
                 type="password" 
                 name="password" 
                 required 
