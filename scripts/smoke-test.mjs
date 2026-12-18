@@ -39,6 +39,7 @@ try {
   const job = await db.job.create({ data: {
     clientId: employerId, title: 'Smoke test electrical job', category: 'Electrical', province: 'Punjab',
     district: 'Lahore', tehsil: 'Lahore City', budget: 2500, description: 'Automated full-stack smoke test job listing.',
+    workHours: 8, startDate: new Date('2030-01-15T00:00:00Z'), startTime: '09:00', totalDays: 1, salaryPerDay: 2500,
   } });
   jobId = job.id;
   const application = await db.application.create({ data: { jobId, workerId: workerProfile.id, message: 'Qualified and available for this test job.' } });
@@ -57,7 +58,26 @@ try {
     db.savedJob.count({ where: { userId: workerId } }),
   ]);
   check(dashboardCounts.every(count => count === 1), 'Dashboard count queries failed');
-  console.log('Smoke test passed: accounts, profiles, jobs, applications, saved jobs, constraints, and counts.');
+  // Audit fixes: shift columns, application status list, hiring flow, skill filter, verification
+  check(job.startTime === '09:00' && job.totalDays === 1 && Number(job.salaryPerDay) === 2500, 'Job shift columns failed');
+  check(application.status === 'PENDING', 'Application default status failed');
+  let badStatusBlocked = false;
+  try {
+    await db.application.update({ where: { id: application.id }, data: { status: 'HIRED' } });
+  } catch {
+    badStatusBlocked = true;
+  }
+  check(badStatusBlocked, 'Application status enum failed');
+  await db.$transaction([
+    db.application.update({ where: { id: application.id }, data: { status: 'ACCEPTED' } }),
+    db.job.update({ where: { id: jobId }, data: { status: 'IN_PROGRESS' } }),
+  ]);
+  check((await db.job.findUnique({ where: { id: jobId } })).status === 'IN_PROGRESS', 'Hiring flow failed');
+  const bySkill = await db.workerProfile.count({ where: { id: workerProfile.id, skills: { array_contains: ['Electrician'] } } });
+  check(bySkill === 1, 'Skill filter query failed');
+  await db.workerProfile.update({ where: { id: workerProfile.id }, data: { isVerified: false, rejectionReason: 'Blurry image' } });
+  check((await db.workerProfile.findUnique({ where: { id: workerProfile.id } })).rejectionReason === 'Blurry image', 'Rejection reason failed');
+  console.log('Smoke test passed: accounts, profiles, jobs, shift details, applications, status list, hiring, skill filter, verification, saved jobs, constraints, and counts.');
 } finally {
   await db.savedJob.deleteMany({ where: { userId: workerId } });
   if (jobId) await db.application.deleteMany({ where: { jobId } });

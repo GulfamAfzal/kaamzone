@@ -21,6 +21,16 @@ enum JobStatus {
   CANCELLED
 }
 
+enum ApplicationStatus {
+  PENDING
+  REVIEWING
+  SHORTLISTED
+  INTERVIEW
+  ACCEPTED
+  REJECTED
+  WITHDRAWN
+}
+
 enum PaymentStatus {
   PENDING
   ESCROW_HELD
@@ -34,7 +44,7 @@ model User {
   id           String   @id @default(uuid())
   email        String   @unique
   passwordHash String
-  role         UserRole @default(JOB_PROVIDER)
+  role         UserRole
   isActive     Boolean  @default(true)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
@@ -62,7 +72,7 @@ model ClientProfile {
   fullName    String
   phoneNumber String  @unique
   cnicNumber  String  @unique
-  cnicPhoto   String? @db.Text
+  cnicImages  String? @db.Text // JSON {front, back}: paths relative to secure_uploads
 
   // --- ADD THESE TWO LINES ---
   paymentType   String
@@ -73,7 +83,8 @@ model ClientProfile {
   district String
   tehsil   String
 
-  isVerified Boolean @default(false)
+  isVerified      Boolean @default(false)
+  rejectionReason String? @db.Text
 }
 
 model WorkerProfile {
@@ -86,8 +97,8 @@ model WorkerProfile {
   bio         String? @db.Text
 
   // Updated Identity
-  cnicNumber    String  @unique // Mandatory 13-digit number
-  cnicEncrypted String? @db.Text // Optional Photo for authenticity
+  cnicNumber String  @unique // Mandatory 13-digit number
+  cnicImages String? @db.Text // JSON {front, back}: paths relative to secure_uploads
 
   // New: Hierarchical Location for Worker Discovery
   province String
@@ -98,8 +109,9 @@ model WorkerProfile {
   paymentType   String // "JazzCash", "EasyPaisa", "Bank", etc.
   accountNumber String // 11 digits for wallets or IBAN for banks
 
-  skills     Json // Skills array e.g., ["Electrician", "Plumber"]
-  isVerified Boolean @default(false)
+  skills          Json // Skills array e.g., ["Electrician", "Plumber"]
+  isVerified      Boolean @default(false)
+  rejectionReason String? @db.Text
 
   applications Application[]
 }
@@ -116,6 +128,13 @@ model Job {
   province String
   district String
   tehsil   String
+
+  // Shift details (stored as columns, not inside the description)
+  workHours    Int?
+  startDate    DateTime? @db.Date
+  startTime    String?   @db.VarChar(5)
+  totalDays    Int?
+  salaryPerDay Decimal?
 
   budget      Decimal
   urgency     String    @default("Standard")
@@ -153,9 +172,9 @@ model Application {
   workerId String
   worker   WorkerProfile @relation(fields: [workerId], references: [id])
 
-  message   String?  @db.Text // Optional cover letter for application
-  status    String   @default("PENDING")
-  appliedAt DateTime @default(now())
+  message   String?           @db.Text // Optional cover letter for application
+  status    ApplicationStatus @default(PENDING)
+  appliedAt DateTime          @default(now())
 
   @@unique([jobId, workerId])
   @@index([workerId, status])
