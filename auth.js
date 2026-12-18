@@ -7,8 +7,8 @@ import { db } from './lib/db.js';
 import bcrypt from 'bcryptjs';
 
 const loginSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(6),
+  email: z.string().trim().toLowerCase().email().max(254),
+  password: z.string().min(8).max(72),
 });
 
 export const { auth, signIn, signOut } = NextAuth({
@@ -21,11 +21,10 @@ export const { auth, signIn, signOut } = NextAuth({
           const { email, password } = parsedCredentials.data;
 
           const user = await db.user.findUnique({ where: { email } });
-          if (!user) return null;
+          if (!user || !user.isActive) return null;
           const passwordsMatch = await bcrypt.compare(password, user.passwordHash);
           if (passwordsMatch) return user;
         }
-        console.log('Invalid credentials');
         return null;
       },
     }),

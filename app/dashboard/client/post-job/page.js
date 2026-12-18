@@ -18,9 +18,9 @@ function SubmitButton() {
       {pending ? (
         <span className="flex items-center justify-center gap-2">
           <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-          Broadcasting...
+          Publishing...
         </span>
-      ) : 'Broadcast Job Posting'}
+      ) : 'Publish Job'}
     </button>
   );
 }
@@ -80,14 +80,13 @@ export default function PostJobPage() {
              <div>
                <div className="flex items-center gap-2 mb-0.5">
                   <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
-                  <h1 className="text-xl font-black text-white tracking-tighter uppercase leading-none">Broadcast Requirement</h1>
+                  <h1 className="text-xl font-black text-white tracking-tighter leading-none">Create a Job</h1>
                </div>
-               <p className="text-[10px] text-emerald-400/70 font-black uppercase tracking-[0.2em]">Secure Node: Client Command Center</p>
+               <p className="text-[10px] text-emerald-300 font-bold uppercase tracking-[0.15em]">Employer workspace</p>
              </div>
           </div>
           <div className="hidden md:block text-right">
-             <p className="text-[9px] text-white/40 font-bold uppercase tracking-widest">Protocol v4.2</p>
-             <p className="text-[10px] text-emerald-500 font-black">ACTIVE SESSION</p>
+             <p className="text-[10px] text-emerald-300 font-bold">Secure employer session</p>
           </div>
         </div>
       </div>
@@ -111,7 +110,7 @@ export default function PostJobPage() {
                   placeholder="e.g. Need experienced mason for house renovation" 
                   className={`w-full p-3 bg-white/80 border ${state?.fieldErrors?.title ? 'border-red-500' : 'border-emerald-100'} rounded-xl outline-none font-bold text-slate-800 shadow-sm text-sm focus:border-emerald-400 transition-colors`}
                 />
-                {state?.fieldErrors?.title && <p className="mt-1.5 ml-2 text-[10px] font-bold text-red-600">⚠️ {state.fieldErrors.title[0]}</p>}
+                {state?.fieldErrors?.title && <p className="mt-1.5 ml-2 text-[10px] font-bold text-red-600">{state.fieldErrors.title[0]}</p>}
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -248,7 +247,7 @@ export default function PostJobPage() {
                   className={`w-full p-3 bg-white/80 border ${state?.fieldErrors?.description ? 'border-red-500' : 'border-emerald-100'} rounded-xl outline-none font-medium text-slate-700 text-xs shadow-sm focus:border-emerald-400 transition-colors`} 
                   placeholder="Explain the specific work details..."
                 ></textarea>
-                {state?.fieldErrors?.description && <p className="mt-1 text-[10px] font-bold text-red-600">⚠️ {state.fieldErrors.description[0]}</p>}
+                {state?.fieldErrors?.description && <p className="mt-1 text-[10px] font-bold text-red-600">{state.fieldErrors.description[0]}</p>}
               </div>
             </div>
           </div>

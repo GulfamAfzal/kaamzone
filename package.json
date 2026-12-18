@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:smoke": "node --no-warnings scripts/smoke-test.mjs"
   },
   "dependencies": {
     "@prisma/adapter-mariadb": "^7.4.1",

@@ -7,9 +7,24 @@ export const authConfig = {
     authorized({ auth, request: { nextUrl } }) {
       const isLoggedIn = !!auth?.user;
       const isOnDashboard = nextUrl.pathname.startsWith('/dashboard');
-      const isOnWorkerProfile = nextUrl.pathname.startsWith('/worker');
+      const isOnWorkerProfile = nextUrl.pathname === '/worker' || nextUrl.pathname.startsWith('/worker/');
+      const isOnClientDashboard = nextUrl.pathname.startsWith('/dashboard/client');
+      const isOnWorkerDashboard = nextUrl.pathname.startsWith('/dashboard/worker');
+      const isOnAdmin = nextUrl.pathname.startsWith('/admin');
+
+      if (isOnAdmin) {
+        if (!isLoggedIn) return false;
+        return auth.user.role === 'ADMIN';
+      }
 
       if (isOnDashboard) {
+        if (!isLoggedIn) return false;
+        if (isOnClientDashboard && auth.user.role !== 'JOB_PROVIDER' && auth.user.role !== 'ADMIN') {
+          return Response.redirect(new URL('/dashboard/worker', nextUrl));
+        }
+        if (isOnWorkerDashboard && auth.user.role !== 'WORKER' && auth.user.role !== 'ADMIN') {
+          return Response.redirect(new URL('/dashboard/client', nextUrl));
+        }
         if (isLoggedIn) return true;
         return false; 
       }

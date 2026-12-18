@@ -78,7 +78,7 @@ export default function LoginPage() {
           {/* Detailed Error Feedback */}
           {typeof state === 'string' && (
             <div className="bg-red-50 border border-red-200 text-red-600 p-4 rounded-xl mb-6 text-xs font-bold animate-bounce text-center shadow-sm">
-              ⚠️ {state}
+              {state}
             </div>
           )}
 
@@ -111,7 +111,7 @@ export default function LoginPage() {
           <div className="mt-8 text-center border-t border-emerald-200 pt-6">
             <p className="text-sm text-emerald-900 font-bold">
               Need an account? {' '}
-              <Link href="/" className="text-emerald-700 font-black hover:underline underline-offset-4 decoration-2">Create one</Link>
+              <Link href="/register" className="text-emerald-700 font-black hover:underline underline-offset-4 decoration-2">Create one</Link>
             </p>
           </div>
         </div>

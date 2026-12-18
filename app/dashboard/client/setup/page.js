@@ -95,6 +95,11 @@ export default function ClientSetupPage() {
                 <input name="cnicNumber" defaultValue={state?.inputs?.cnicNumber} type="text" maxLength="13" className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none font-bold text-xs" />
               </div>
             </div>
+            <div>
+              <label className="block text-[8px] font-black text-slate-400 uppercase mb-1 ml-1">Phone Number</label>
+              <input name="phoneNumber" defaultValue={state?.inputs?.phoneNumber} type="tel" maxLength="11" placeholder="03XXXXXXXXX" className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none font-bold text-xs" />
+              {state?.fieldErrors?.phoneNumber && <p className="text-red-500 text-[8px] mt-1">{state.fieldErrors.phoneNumber[0]}</p>}
+            </div>
           </div>
 
           {/* Section 2: Financial Gateway with Searchable Dropdown */}
@@ -150,7 +155,7 @@ export default function ClientSetupPage() {
                 />
               </div>
             </div>
-            {accountError && <p className="text-red-500 text-[8px] font-bold animate-pulse uppercase tracking-tighter">⚠️ {accountError}</p>}
+            {accountError && <p className="text-red-500 text-[8px] font-bold uppercase tracking-tighter">{accountError}</p>}
           </div>
 
           {/* Section 3: Location */}
@@ -172,7 +177,7 @@ export default function ClientSetupPage() {
             </div>
           </div>
 
-          {state?.error && <div className="p-2.5 bg-red-50 text-red-600 text-[9px] font-bold rounded-xl border border-red-100 uppercase">⚠️ {state.error}</div>}
+          {state?.error && <div className="p-2.5 bg-red-50 text-red-600 text-[9px] font-bold rounded-xl border border-red-100 uppercase">{state.error}</div>}
 
           <button 
             type="submit" 

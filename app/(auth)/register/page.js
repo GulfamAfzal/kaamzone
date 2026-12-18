@@ -19,7 +19,7 @@ export default function RegisterPage() {
     setSuccess('');
 
     const formData = new FormData(event.target);
-    const response = await registerUser(formData);
+    const response = await registerUser(undefined, formData);
 
     if (response?.error) {
       setError(response.error);
@@ -56,10 +56,15 @@ export default function RegisterPage() {
               type="password" 
               name="password" 
               required 
-              minLength={6}
+              minLength={8}
               className="w-full border border-slate-300 rounded-lg p-2.5 focus:ring-emerald-500 focus:border-emerald-500"
-              placeholder="Min 6 characters"
+              placeholder="8+ characters with upper, lower, and number"
             />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1">Confirm password</label>
+            <input type="password" name="confirmPassword" required minLength={8} className="w-full border border-slate-300 rounded-lg p-2.5 focus:ring-emerald-500 focus:border-emerald-500" placeholder="Enter the same password again" />
           </div>
 
           <div>
@@ -71,6 +76,11 @@ export default function RegisterPage() {
               <option value="JOB_PROVIDER">Client (Looking to hire)</option>
               <option value="WORKER">Worker (Looking for jobs)</option>
             </select>
+          </div>
+
+          <div className="flex items-start gap-3 text-sm text-slate-600">
+            <input className="mt-1 h-4 w-4 shrink-0" id="acceptTerms" required type="checkbox" />
+            <label htmlFor="acceptTerms">I agree to the <Link className="font-semibold text-emerald-700" href="/terms">terms</Link> and <Link className="font-semibold text-emerald-700" href="/privacy">privacy policy</Link>.</label>
           </div>
 
           <button 

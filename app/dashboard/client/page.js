@@ -66,21 +66,17 @@ export default async function ClientDashboard() {
         
         <nav className="flex-1 space-y-2">
           <Link href="/" className="flex items-center gap-3 p-3 rounded-xl hover:bg-emerald-800 transition group">
-            <span className="text-xl group-hover:scale-110 transition">🏠</span>
             <span className="font-semibold text-sm">Marketplace Home</span>
           </Link>
           <Link href="/dashboard/client" className="flex items-center gap-3 p-3 rounded-xl bg-emerald-700 shadow-inner border border-white/10">
-            <span className="text-xl">📊</span>
             <span className="font-semibold text-sm">Command Center</span>
           </Link>
           <Link href="/dashboard/client/post-job" className="flex items-center gap-3 p-3 rounded-xl hover:bg-emerald-800 transition group">
-            <span className="text-xl group-hover:scale-110 transition">➕</span>
             <span className="font-semibold text-sm">Post New Requirement</span>
           </Link>
           <div className="pt-4 mt-4 border-t border-emerald-800/50">
             <p className="text-[10px] text-emerald-400 font-bold uppercase mb-2 px-3">History</p>
             <Link href="#" className="flex items-center gap-3 p-3 rounded-xl hover:bg-emerald-800 transition text-emerald-200">
-              <span className="text-xl text-slate-400">🕒</span>
               <span className="font-medium text-sm">Archived Jobs</span>
             </Link>
           </div>
@@ -88,7 +84,6 @@ export default async function ClientDashboard() {
 
         <form action={async () => { 'use server'; await signOut({ redirectTo: '/login' }); }}>
           <button className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-red-900/40 text-red-200 transition mt-auto">
-            <span>🚪</span>
             <span className="font-bold text-sm">Secure Exit</span>
           </button>
         </form>
@@ -128,7 +123,6 @@ export default async function ClientDashboard() {
               <p className="text-slate-500 text-[10px] font-black uppercase tracking-widest mb-1">Account Rating</p>
               <div className="flex items-center gap-1">
                 <span className="text-2xl font-black text-amber-500">{averageRating}</span>
-                <span className="text-amber-400">★★★★★</span>
               </div>
             </div>
           </div>
@@ -138,7 +132,7 @@ export default async function ClientDashboard() {
             <div className="lg:col-span-2">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-2xl font-extrabold text-slate-800 tracking-tight">Live Postings</h2>
-                <Link href="#" className="text-sm font-bold text-emerald-600 hover:underline">Manage All &rarr;</Link>
+                <Link href="/dashboard/client/jobs" className="text-sm font-bold text-emerald-600 hover:underline">Manage all</Link>
               </div>
 
               <div className="space-y-4">
@@ -151,7 +145,7 @@ export default async function ClientDashboard() {
                         </span>
                         <h4 className="text-lg font-bold text-slate-900 group-hover:text-emerald-700 transition">{job.title}</h4>
                         <p className="text-slate-500 text-[10px] mt-1 font-bold flex items-center gap-2 uppercase tracking-widest">
-                           📍 {job.tehsil}, {job.district}
+                           {job.tehsil}, {job.district}
                         </p>
                       </div>
                       <div className="text-right">
@@ -162,7 +156,6 @@ export default async function ClientDashboard() {
                   </div>
                 )) : (
                   <div className="bg-white border-2 border-dashed border-slate-200 rounded-[2.5rem] py-16 px-10 text-center">
-                    <div className="text-6xl mb-6">📝</div>
                     <h3 className="text-2xl font-black text-slate-800 mb-2">Ready to hire?</h3>
                     <p className="text-slate-500 mb-8 max-w-xs mx-auto text-sm font-medium leading-relaxed">Post your requirement and find experts in {user.clientProfile.district}.</p>
                     <Link href="/dashboard/client/post-job" className="inline-block bg-emerald-600 text-white font-black px-12 py-4 rounded-2xl shadow-xl hover:bg-emerald-700 transition-all active:scale-95 uppercase tracking-wider text-sm">
