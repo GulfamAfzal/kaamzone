@@ -15,9 +15,9 @@
 
 ## Results
 
-| TC | Result | Defect | Notes |
-|---|---|---|---|
-| TC-Mx-01 | pass | | |
+| TC | Expected result | Actual result | Status | Defect |
+|---|---|---|---|---|
+| TC-Mx-01 | copied from the test design | what really happened | pass | |
 
 ## Notes
 

@@ -58,7 +58,7 @@ for (const f of readdirSync(P('4-runs')).filter((f) => /^RUN-.*\.md$/.test(f)).s
   const run = { id: m.run, date: m.date, tester: m.tester, title: (text.match(/^# RUN-\d+\s*·\s*(.+)$/m)?.[1] ?? '').trim(), counts: {} };
   for (const t of tables(text)) for (const r of t.rows) {
     const tc = clean(r.TC); if (!/^TC-/.test(tc)) continue;
-    const res = clean(r.Result).toLowerCase(); run.counts[res] = (run.counts[res] ?? 0) + 1; latest.set(tc, res);
+    const res = clean(r.Status ?? r.Result).toLowerCase(); run.counts[res] = (run.counts[res] ?? 0) + 1; latest.set(tc, res);
   }
   runs.push(run);
 }

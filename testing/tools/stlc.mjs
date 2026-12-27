@@ -160,7 +160,7 @@ for (const f of listMd('4-runs')) {
     for (const r of t) {
       const tc = clean(r.TC);
       if (!/^TC-/.test(tc)) continue;
-      const result = clean(r.Result).toLowerCase();
+      const result = clean(r.Status ?? r.Result).toLowerCase();
       const ds = refs(r.Defect, 'DEF');
       if (!cases.has(tc)) { err(where, `${tc} is not a known test case`); continue; }
       if (!RESULTS.includes(result)) { err(where, `${tc} result "${result}" is not one of ${RESULTS.join(', ')}`); continue; }
