@@ -50,6 +50,7 @@ Status words used: **Done**, **In progress**, **Pending** (not started), **Block
 | 27 | 27-12-2026 | NFR-03 run (16:22 to 16:26): 50 users, 30 s ramp-up, about 3 min | Public load | 4578 counted requests, 0 errors, no 5xx. P90: jobs list 209 ms, job detail 244 ms, workers 205 ms (limit 3000). Throughput 22.0 req/s (limit 10). **PASS**. Evidence: `perf-tests/results/NFR-03.jtl`, `NFR-03_report/` |
 | 28 | 27-12-2026 | NFR-16 run (16:30 to 16:31): 3 bursts of 20 sign-ins at the same moment, 10 users browsing /jobs | Concurrent sign-in | All 60 sign-ins worked (60/60 reached the dashboard), but sign-in P90 11009 ms, avg 10414 ms (limit 3000). /jobs during the bursts: P90 10090 ms, max 10412 ms, 1 connection reset; outside the bursts P90 111 ms. **FAIL**, H-03 confirmed, **DEF-NFR-04**. Evidence: `perf-tests/results/NFR-16.jtl`, `NFR-16_report/` |
 | 29 | 27-12-2026 | NFR-17 run (16:33 to 16:37): steps 25, 50, 100, 150 users, 1 min each | Stress, breaking point | 25 users: P90 391 ms, 10.8 req/s. 50 users: P90 1750 ms, 17.3 req/s. 100 users: P90 4976 ms, 22.2 req/s, 0% errors (just under the 5000 ms line). 150 users: P90 13586 ms, 12.0 req/s, 0.10% errors (1 connection reset). Breaking point = 150 users (first step over 5000 ms), so the rule "not below 100" is met. After the test /jobs answered in 0.08 to 0.21 s (recovered). **PASS (borderline)**: at 100 users P90 is only 24 ms under the limit, and throughput falls at 150 users. Evidence: `perf-tests/results/NFR-17.jtl`, `NFR-17_report/` |
+| 30 | 27-12-2026 | Wrote the final report `Kaamzone_NFR_Test_Report_v1.0.docx/.pdf` (Project folder, 11 pages) | Final NFR test summary and defect report | Namal format, 18 tables, 2 figures (NFR-17 chart, NFR-11 screenshot), 4 defect reports, differences from the SRS run rules listed. Checked: 0 dashes, black text, page layout |
 
 ---
 
@@ -201,7 +202,7 @@ Total estimated time left: about 1.5 to 2 hours.
 - [x] Quick checks: NFR-04, 05, 06, 08, 11, 12, 13
 - [ ] Commit the new plans and the log to branch `NFR_Test` (user runs the git commands)
 - [ ] Turn n8n back on in `.env.local` if wanted (remove the `#`)
-- [ ] Write the final NFR defect report from this log (4 defects)
+- [x] Write the final NFR defect report from this log (4 defects): `Kaamzone_NFR_Test_Report_v1.0`
 
 ---
 
