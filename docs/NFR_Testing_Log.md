@@ -51,10 +51,13 @@ Status words used: **Done**, **In progress**, **Pending** (not started), **Block
 | 28 | 27-12-2026 | NFR-16 run (16:30 to 16:31): 3 bursts of 20 sign-ins at the same moment, 10 users browsing /jobs | Concurrent sign-in | All 60 sign-ins worked (60/60 reached the dashboard), but sign-in P90 11009 ms, avg 10414 ms (limit 3000). /jobs during the bursts: P90 10090 ms, max 10412 ms, 1 connection reset; outside the bursts P90 111 ms. **FAIL**, H-03 confirmed, **DEF-NFR-04**. Evidence: `perf-tests/results/NFR-16.jtl`, `NFR-16_report/` |
 | 29 | 27-12-2026 | NFR-17 run (16:33 to 16:37): steps 25, 50, 100, 150 users, 1 min each | Stress, breaking point | 25 users: P90 391 ms, 10.8 req/s. 50 users: P90 1750 ms, 17.3 req/s. 100 users: P90 4976 ms, 22.2 req/s, 0% errors (just under the 5000 ms line). 150 users: P90 13586 ms, 12.0 req/s, 0.10% errors (1 connection reset). Breaking point = 150 users (first step over 5000 ms), so the rule "not below 100" is met. After the test /jobs answered in 0.08 to 0.21 s (recovered). **PASS (borderline)**: at 100 users P90 is only 24 ms under the limit, and throughput falls at 150 users. Evidence: `perf-tests/results/NFR-17.jtl`, `NFR-17_report/` |
 | 30 | 27-12-2026 | Wrote the final report `Kaamzone_NFR_Test_Report_v1.0.docx/.pdf` (Project folder, 11 pages) | Final NFR test summary and defect report | Namal format, 18 tables, 2 figures (NFR-17 chart, NFR-11 screenshot), 4 defect reports, differences from the SRS run rules listed. Checked: 0 dashes, black text, page layout |
+| 31 | 27-12-2026 | Checked the team Test Report against the run, design and defect files, fixed it (branch main, commit f7e9207) and wrote `Kaamzone_NFR_Test_Report_v1.1.docx/.pdf` (12 pages) | Both reports agree | Team report: E2 now says 243 unit cases, M5 says 58 pass and 2 skipped, status.md matrix shows measured NFR results (NFR-06 DEF-201, NFR-14 DEF-305), PDF rebuilt (evidence now .png, 48 pages). Our report v1.1: team defect IDs and S/P scale, NFR-02 and NFR-07 results from teammate runs, note on SRS 1.1 vs 1.2. Result: 11 pass, 4 fail, 4 not tested |
 
 ---
 
 ## 2. Defects found
+
+ID map to the team defect register (used in report v1.1): DEF-NFR-01 = DEF-305 (S2, P1), DEF-NFR-02 = DEF-201 (S1, P1), DEF-NFR-03 = DEF-605 (S3, P2), DEF-NFR-04 = DEF-202 (S2, P2).
 
 | ID | NFR | Title | Severity | Status |
 |---|---|---|---|---|
