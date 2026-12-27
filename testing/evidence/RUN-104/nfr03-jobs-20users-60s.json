@@ -1,0 +1,1 @@
+{"mode":"concurrent","url":"http://localhost:3050/jobs","users":20,"durationSec":60,"statusCodes":{"200":2195},"errors5xx":0,"ms":{"n":2195,"avg":548.3,"p50":519.1,"p95":770.4,"max":1355}}

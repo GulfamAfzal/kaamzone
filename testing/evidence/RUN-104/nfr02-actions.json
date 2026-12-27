@@ -1,0 +1,12 @@
+{
+  "createJob": {
+    "n": 10,
+    "avgMs": 25.4,
+    "maxMs": 86.7
+  },
+  "applyForJob": {
+    "n": 10,
+    "avgMs": 22.5,
+    "maxMs": 38.5
+  }
+}

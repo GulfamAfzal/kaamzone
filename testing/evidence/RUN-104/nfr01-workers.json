@@ -1,0 +1,1 @@
+{"mode":"sequential","url":"http://localhost:3050/workers","users":1,"statusCodes":{"200":30},"errors5xx":0,"ms":{"n":30,"avg":45.7,"p50":39.5,"p95":63.2,"max":162.7}}

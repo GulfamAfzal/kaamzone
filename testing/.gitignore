@@ -1,0 +1,6 @@
+node_modules/
+.venv
+coverage/
+6-reports/.build/
+tests/perf/perf-data/
+tests/perf/results/

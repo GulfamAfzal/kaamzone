@@ -1,0 +1,28 @@
+# Test database for Kaamzone (MariaDB 11.4, SRS §2.4: MariaDB 10.6+).
+# Start:  docker compose -f testing/env/docker-compose.yml up -d
+# Stop:   docker compose -f testing/env/docker-compose.yml stop     (NFR-11 "database down" tests)
+# Host port 3307 avoids clashing with other local MariaDB/MySQL servers.
+services:
+  db:
+    image: mariadb:11.4
+    container_name: kaamzone-test-db
+    # WORKAROUND (approved 2026-12-27): case-insensitive table names, as on Windows.
+    # The migrations mix `Job` and `job`, which fails on Linux's default setting (NFR-14).
+    command: --lower-case-table-names=1
+    environment:
+      MARIADB_ROOT_PASSWORD: kaamzone_root_local
+      MARIADB_DATABASE: kaamzone_dev
+      MARIADB_USER: kaamzone
+      MARIADB_PASSWORD: kaamzone_local
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - kaamzone-test-db:/var/lib/mysql
+      - ./db-init.sql:/docker-entrypoint-initdb.d/db-init.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+volumes:
+  kaamzone-test-db:

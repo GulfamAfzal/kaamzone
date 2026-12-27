@@ -1,0 +1,18 @@
+{
+  "name": "kaamzone-testing",
+  "private": true,
+  "type": "module",
+  "description": "Test tooling for the CSC-422 Kaamzone project. Kept separate so the app's package.json stays untouched.",
+  "scripts": {
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "coverage": "vitest run --coverage",
+    "check": "node tools/stlc.mjs check",
+    "report": "node tools/stlc.mjs report"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^5.1.2",
+    "vitest": "^5.1.2"
+  }
+}
