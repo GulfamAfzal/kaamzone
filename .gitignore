@@ -51,3 +51,4 @@ next-env.d.ts
 
 # JMeter test data written by scripts/seed-perf.mjs
 /perf-data/
+/perf-tests/results/
