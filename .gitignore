@@ -48,3 +48,6 @@ next-env.d.ts
 
 # private identity uploads (never commit)
 /secure_uploads/
+
+# JMeter test data written by scripts/seed-perf.mjs
+/perf-data/
