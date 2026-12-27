@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Builds the test report PDF from the chapters in testing/6-reports/report/ and the project records.
 //   node testing/tools/build-report.mjs
-// Needs: pandoc, google-chrome, python3 with PyMuPDF (page numbers), network for mermaid.js.
+// Needs: pandoc, Chrome (set CHROME to its path if it is not google-chrome), python3 with PyMuPDF (or set PYTHON), network for mermaid.js.
 // Output: testing/6-reports/Kaamzone_Test_Report.pdf
 
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, copyFileSync } from 'node:fs';
@@ -14,7 +14,7 @@ const P = (...p) => join(T, ...p);
 const BUILD = P('6-reports', '.build');
 const OUT = P('6-reports', 'Kaamzone_Test_Report.pdf');
 mkdirSync(BUILD, { recursive: true });
-const read = (...p) => readFileSync(P(...p), 'utf8');
+const read = (...p) => readFileSync(P(...p), 'utf8').replace(/\r\n/g, '\n');
 
 // ---------- record parsing ----------
 const clean = (s) => (s ?? '').replace(/\*\*|`/g, '').trim();
@@ -219,8 +219,8 @@ th { background: #e6e6e6; font-weight: bold; }
 .tcap { font-size: 10.5pt; font-weight: bold; margin: 14px 0 4px; text-align: left; page-break-after: avoid; break-after: avoid; }
 .fcap { font-size: 10.5pt; font-style: italic; text-align: center; margin: 4px 0 14px; }
 code { font-family: "Courier New", "Liberation Mono", monospace; font-size: 9pt; }
-pre { background: #f5f5f5; border: 1px solid #cccccc; padding: 8px 10px; font-size: 8.5pt; line-height: 1.25; white-space: pre-wrap; word-break: break-word; text-align: left; page-break-inside: auto; }
-pre code { font-size: 8.5pt; }
+pre { background: #f5f5f5; border: 1px solid #cccccc; padding: 8px 10px; font-size: 7.5pt; line-height: 1.25; white-space: pre-wrap; word-break: break-word; text-align: left; page-break-inside: auto; }
+pre code { font-size: 7.5pt; }
 em { font-size: 10pt; }
 a { color: #000; text-decoration: none; }
 .nowrap { white-space: nowrap; }
@@ -274,8 +274,9 @@ html = html.replace(/<pre class="mermaid"><code>([\s\S]*?)<\/code><\/pre>/g, (_,
 writeFileSync(join(BUILD, 'report.html'), html);
 
 const RAW = join(BUILD, 'raw.pdf');
-const PY = existsSync(join(BUILD, 'venv', 'bin', 'python')) ? join(BUILD, 'venv', 'bin', 'python') : 'python3';
-const print = () => execFileSync('google-chrome', ['--headless=new', '--disable-gpu', '--no-sandbox', '--no-pdf-header-footer', '--virtual-time-budget=90000',
+const PY = process.env.PYTHON || (existsSync(join(BUILD, 'venv', 'bin', 'python')) ? join(BUILD, 'venv', 'bin', 'python') : 'python3');
+const CHROME = process.env.CHROME || 'google-chrome';
+const print = () => execFileSync(CHROME, ['--headless=new', '--disable-gpu', '--no-sandbox', '--no-pdf-header-footer', '--virtual-time-budget=90000',
   '--generate-pdf-document-outline', '--run-all-compositor-stages-before-draw', `--print-to-pdf=${RAW}`, `file://${join(BUILD, 'report.html')}`], { stdio: 'ignore' });
 const outline = () => JSON.parse(execFileSync(PY, ['-c', 'import sys, json, pymupdf; print(json.dumps(pymupdf.open(sys.argv[1]).get_toc()))', RAW], { encoding: 'utf8' }));
 
@@ -302,10 +303,10 @@ for (let pass = 0; pass < 3; pass++) {
 
 // Running footer with page numbers (from page 2), in Times New Roman.
 execFileSync(PY, ['-c', `
-import sys, pymupdf
+import sys, os, pymupdf
 src, out = sys.argv[1], sys.argv[2]
 doc = pymupdf.open(src); n = len(doc)
-font = '/usr/share/fonts/truetype/msttcorefonts/Times_New_Roman.ttf'
+font = next(p for p in ('/usr/share/fonts/truetype/msttcorefonts/Times_New_Roman.ttf', 'C:/Windows/Fonts/times.ttf') if os.path.exists(p))
 tnr = pymupdf.Font(fontfile=font)
 for i, page in enumerate(doc):
     if i == 0: continue

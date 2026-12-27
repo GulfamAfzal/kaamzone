@@ -7,7 +7,7 @@ Table: Exit criteria status
 | ID | Status | Notes |
 |---|---|---|
 | E1 | Met | 143 of 149 requirements have test cases; the remaining six non-functional requirements have measured evidence |
-| E2 | Met | All 238 unit-level cases are executed or, where the expected result depends on an open SRS question, recorded as skipped (5) |
+| E2 | Met | All 243 unit-level cases have a result: 238 executed and 5 skipped, because their expected result depends on an open SRS question |
 | E3 | Largely met | 99 integration and 54 system cases executed; a few High-priority access-control guards were left for the next cycle |
 | E4 | Partly met (5 of 6) | UC-07 was blocked by the automated browser (Section 6.5) |
 | E5 | Met | Every one of the 731 test cases has a status |

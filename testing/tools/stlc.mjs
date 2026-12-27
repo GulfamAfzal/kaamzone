@@ -75,7 +75,7 @@ const refs = (s, prefix) =>
 // Requirements
 const requirements = new Map();
 if (existsSync(P('0-basis', 'requirements.md'))) {
-  for (const t of tables(readFileSync(P('0-basis', 'requirements.md'), 'utf8')))
+  for (const t of tables(readFileSync(P('0-basis', 'requirements.md'), 'utf8').replace(/\r\n/g, '\n')))
     for (const r of t) {
       const id = clean(r.ID);
       if (/^(FR|BR|VR|NFR|UC)-\d+/.test(id)) requirements.set(id, { id, text: clean(r.Requirement), module: clean(r.Module) });
@@ -88,7 +88,7 @@ const designFiles = [];
 for (const f of listMd('3-design')) {
   const where = `3-design/${f}`;
   const mod = basename(f, '.md').split('-')[0];
-  const designText = readFileSync(P('3-design', f), 'utf8');
+  const designText = readFileSync(P('3-design', f), 'utf8').replace(/\r\n/g, '\n');
   const reviewedBy = meta(designText)['reviewed-by'] ?? '';
   designFiles.push({ file: where, module: mod, reviewedBy });
   if (!reviewedBy) warn(where, 'not peer-reviewed yet (reviewed-by is empty)');
@@ -126,7 +126,7 @@ for (const f of listMd('3-design')) {
 const defects = new Map();
 for (const f of listMd('5-defects')) {
   const where = `5-defects/${f}`;
-  const text = readFileSync(P('5-defects', f), 'utf8');
+  const text = readFileSync(P('5-defects', f), 'utf8').replace(/\r\n/g, '\n');
   const m = meta(text);
   const id = m.id || basename(f, '.md');
   const d = {
@@ -150,9 +150,10 @@ for (const f of listMd('5-defects')) {
 // Runs (sorted by file name, so RUN-002 overrides RUN-001)
 const runs = [];
 const latest = new Map(); // tc id -> { result, run, defects }
+const measured = new Map(); // NFR id -> [{ result, run, defects }] from the NFR tables of runs
 for (const f of listMd('4-runs')) {
   const where = `4-runs/${f}`;
-  const text = readFileSync(P('4-runs', f), 'utf8');
+  const text = readFileSync(P('4-runs', f), 'utf8').replace(/\r\n/g, '\n');
   const m = meta(text);
   const run = { id: m.run || basename(f, '.md'), date: m.date, tester: m.tester, build: m.build, counts: {} };
   for (const k of ['date', 'tester', 'build']) if (!m[k]) err(where, `missing "- ${k}:" line`);
@@ -169,6 +170,15 @@ for (const f of listMd('4-runs')) {
       run.counts[result] = (run.counts[result] ?? 0) + 1;
       latest.set(tc, { result, run: run.id, defects: ds });
     }
+  for (const t of tables(text))
+    for (const r of t) {
+      const nfr = (clean(r.NFR ?? r['NFR ID']).match(/^NFR-\d+/) ?? [])[0];
+      const verdict = r.Status ?? r.Verdict;
+      if (!nfr || verdict === undefined) continue;
+      const res = (clean(verdict).toLowerCase().match(/^[a-z-]+/) ?? ['?'])[0];
+      if (!measured.has(nfr)) measured.set(nfr, []);
+      measured.get(nfr).push({ result: res, run: run.id, defects: refs(verdict, 'DEF') });
+    }
   runs.push(run);
 }
 
@@ -176,7 +186,7 @@ for (const f of listMd('4-runs')) {
 // Static review: every file in 2-static/ (review-log.md plus one review-<area>.md per review area)
 const reviewFindings = [];
 for (const f of listMd('2-static'))
-  for (const t of tables(readFileSync(P('2-static', f), 'utf8')))
+  for (const t of tables(readFileSync(P('2-static', f), 'utf8').replace(/\r\n/g, '\n')))
     for (const r of t) {
       const id = clean(r.ID);
       if (!/^SR-\d+/.test(id)) continue;
@@ -242,14 +252,15 @@ function writeReport() {
   L.push('');
 
   L.push('## Progress by module', '');
-  L.push(row(['Module', 'Cases', 'Executed', 'Pass', 'Fail', 'Blocked', 'Other', 'Not run']), row(Array(8).fill('---')));
+  L.push(row(['Module', 'Cases', 'Executed', 'Pass', 'Fail', 'Blocked', 'Skipped', 'Not executed', 'Never scheduled']), row(Array(9).fill('---')));
   const modules = [...new Set([...cases.values()].map((c) => c.module))].sort();
   for (const m of modules) {
     const cs = [...cases.values()].filter((c) => c.module === m);
     const r = cs.map((c) => latest.get(c.id)?.result);
     const n = (x) => r.filter((v) => v === x).length;
     const run = r.filter(Boolean).length;
-    L.push(row([m, cs.length, run, n('pass'), n('fail'), n('blocked'), run - n('pass') - n('fail') - n('blocked'), cs.length - run]));
+    const executed = n('pass') + n('fail') + n('flaky') + n('needs-update');
+    L.push(row([m, cs.length, executed, n('pass'), n('fail'), n('blocked'), n('skipped'), n('not-executed'), cs.length - run]));
   }
   L.push('');
 
@@ -281,9 +292,11 @@ function writeReport() {
       byReq.get(q).push(c);
     }
   for (const [q, cs] of byReq) {
-    const res = cs.map((c) => latest.get(c.id)?.result ?? 'not run');
-    const ds = [...new Set(cs.flatMap((c) => latest.get(c.id)?.defects ?? []))];
-    L.push(row([q, cs.map((c) => c.id).join(', ') || '**no test case**', [...new Set(res)].join(', ') || '–', ds.join(', ') || '–']));
+    const res = [...new Set(cs.map((c) => latest.get(c.id)?.result ?? 'not run'))];
+    const ms = measured.get(q) ?? [];
+    for (const x of ms) if (!res.includes(`${x.result} (${x.run}, measured)`)) res.push(`${x.result} (${x.run}, measured)`);
+    const ds = [...new Set([...cs.flatMap((c) => latest.get(c.id)?.defects ?? []), ...ms.flatMap((x) => x.defects)])];
+    L.push(row([q, cs.map((c) => c.id).join(', ') || (ms.length ? 'no test case; measured in a run' : '**no test case**'), res.join(', ') || '–', ds.join(', ') || '–']));
   }
   L.push('');
 

@@ -12,7 +12,7 @@ Of the 400 executed test cases, 375 passed (94%) and 25 failed. The 25 failures 
 
 ## 6.2 Unit testing
 
-**Purpose:** verify each validation rule (VR-01 to VR-41) and each decision in the server actions in isolation, with the database, session and framework calls replaced by test doubles. **Scope:** all unit-level test cases of all modules, including the 32 white-box path tests. **Result:** 230 of 238 passed. The failures revealed that blank location values are accepted (DEF-401), that length errors do not name their field (DEF-308, DEF-309), that a stored image is left behind when its pair fails to save (DEF-402), that a duplicate CNIC is reported against the wrong field (DEF-450) and that re-applying after a withdrawal shows the wrong message (DEF-602). All 60 job-posting validation boundaries (VR-30 to VR-39) behaved as specified.
+**Purpose:** verify each validation rule (VR-01 to VR-41) and each decision in the server actions in isolation, with the database, session and framework calls replaced by test doubles. **Scope:** all unit-level test cases of all modules, including the 32 white-box path tests. **Result:** 230 of 238 passed. The failures revealed that blank location values are accepted (DEF-401), that length errors do not name their field (DEF-308, DEF-309), that a stored image is left behind when its pair fails to save (DEF-402), that a duplicate CNIC is reported against the wrong field (DEF-450) and that re-applying after a withdrawal shows the wrong message (DEF-602). All 58 executed job-posting validation cases (VR-30 to VR-39) behaved as specified; 2 more are skipped until SRS questions Q-16 and Q-17 are answered.
 
 ## 6.3 Integration testing
 
